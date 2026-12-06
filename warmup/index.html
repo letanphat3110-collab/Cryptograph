@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini CTF</title>
+<style>
+:root{--bg:#0f172a;--panel:#020617;--line:#334155;--text:#e5e7eb;--muted:#94a3b8;--accent:#fb923c;--ok:#22c55e;--bad:#ef4444;--code:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+#score{color:var(--accent);font-weight:bold}
+main{display:grid;grid-template-columns:280px 1fr;gap:20px;padding:20px 24px;max-width:1000px;margin:auto}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+.item{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.item:hover,.item.active{border-color:var(--accent)}
+.item small{display:block;color:var(--muted)}
+.item.solved{border-left:4px solid var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.badge{display:inline-block;background:#1e40af;padding:3px 10px;border-radius:12px;font-size:12px;margin-right:6px}
+.desc{white-space:pre-wrap;color:#cbd5e1}
+.code{background:var(--bg);border:1px solid var(--line);padding:8px 10px;font-family:monospace;color:var(--code);margin:6px 0;word-break:break-all}
+a.file{color:var(--code)}
+button.btn,.hints button{background:#2563eb;border:0;color:#fff;padding:8px 14px;border-radius:6px;cursor:pointer}
+button.btn{background:linear-gradient(90deg,#f97316,#fb7185);font-weight:bold}
+input{background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:6px;width:min(100%,320px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint-box{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+#result{font-weight:bold}
+h3{margin:20px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mini CTF</h1>
+  <div>Điểm: <span id="score">0</span></div>
+</header>
+<main>
+  <nav id="list" aria-label="Danh sách bài"></nav>
+  <section class="card" id="detail"></section>
+</main>
+
+<script>
+/* ================================================================
+   CHỈ CẦN SỬA PHẦN NÀY ĐỂ THÊM BÀI MỚI
+   - flagHash: mã SHA-256 của flag (KHÔNG ghi flag thật).
+     Lấy mã băm: mở trang với đuôi #hash  (vd: index.html#hash)
+   - files: đường dẫn tới file người chơi tải (đặt trong thư mục files/)
+   - connect: lệnh nc/ssh/URL nếu bài có server. Không có thì xóa dòng này.
+   ================================================================ */
+const CHALLENGES = [
+  {
+    id: "xor-warmup",
+    title: "XOR Warmup",
+    category: "Crypto",
+    points: 100,
+    description:
+      "Mình mã hóa flag bằng một khóa ngẫu nhiên rất ngắn.\nChắc là an toàn rồi nhỉ? Flag có dạng CTF{...}",
+    files: ["files/xor-warmup/chall.py", "files/xor-warmup/output.txt"],
+    hints: [
+      "XOR có tính chất: A ^ B ^ B = A.",
+      "Bạn đã biết 4 ký tự đầu tiên của flag rồi đấy."
+    ],
+    flagHash: "f08a99598d9dcada37e42d48e200050843ef40843f79718639c26ebd211a64e7"
+  },
+];
+/* ================================================================ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+let solved = [];
+try { solved = JSON.parse(localStorage.getItem("ctf-solved") || "[]"); } catch (e) {}
+const saveSolved = () => { try { localStorage.setItem("ctf-solved", JSON.stringify(solved)); } catch (e) {} };
+
+function renderScore() {
+  $("score").textContent = CHALLENGES.filter(c => solved.includes(c.id)).reduce((t, c) => t + c.points, 0);
+}
+
+function renderList(activeId) {
+  $("list").innerHTML = CHALLENGES.map(c =>
+    `<button class="item ${solved.includes(c.id) ? "solved" : ""} ${c.id === activeId ? "active" : ""}" data-id="${esc(c.id)}">
+       ${esc(c.title)}<small>${esc(c.category)} • ${c.points} điểm${solved.includes(c.id) ? " • Đã giải" : ""}</small>
+     </button>`).join("");
+  document.querySelectorAll(".item").forEach(b => b.onclick = () => show(b.dataset.id));
+}
+
+function show(id) {
+  const c = CHALLENGES.find(x => x.id === id);
+  renderList(id);
+  $("detail").innerHTML = `
+    <span class="badge">${esc(c.category)}</span><span class="badge">${c.points} điểm</span>
+    <h2>${esc(c.title)}</h2>
+    <p class="desc">${esc(c.description)}</p>
+    ${c.files && c.files.length ? `<h3>Tải file</h3>` + c.files.map(f =>
+        `<div><a class="file" href="${esc(f)}" download>${esc(f.split("/").pop())}</a></div>`).join("") : ""}
+    ${c.connect ? `<h3>Kết nối</h3><div class="code">${esc(c.connect)}</div>` : ""}
+    <h3>Nộp flag</h3>
+    <input id="flagInput" placeholder="CTF{...}" autocomplete="off">
+    <button class="btn" id="submit">Nộp flag</button>
+    <p id="result" role="status"></p>
+    ${c.hints && c.hints.length ? `<h3>Gợi ý</h3><div class="hints">` +
+        c.hints.map((_, i) => `<button data-h="${i}">Gợi ý ${i + 1}</button> `).join("") +
+        `</div><div id="hintBox" class="hint-box" hidden></div>` : ""}`;
+
+  const submit = async () => {
+    const r = $("result");
+    try {
+      const ok = (await sha256($("flagInput").value.trim())) === c.flagHash;
+      r.style.color = ok ? "var(--ok)" : "var(--bad)";
+      r.textContent = ok ? "Đúng rồi! Bạn đã giải xong bài này." : "Sai flag. Thử lại nhé.";
+      if (ok && !solved.includes(c.id)) { solved.push(c.id); saveSolved(); renderScore(); renderList(c.id); }
+    } catch (e) {
+      r.style.color = "var(--bad)";
+      r.textContent = "Trình duyệt không hỗ trợ kiểm tra flag ở đây. Hãy mở trang qua https hoặc localhost.";
+    }
+  };
+  $("submit").onclick = submit;
+  $("flagInput").onkeydown = e => { if (e.key === "Enter") submit(); };
+  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
+    const box = $("hintBox"); box.hidden = false; box.textContent = c.hints[b.dataset.h];
+  });
+}
+
+/* Công cụ tạo mã băm: mở index.html#hash */
+function showHashTool() {
+  $("list").innerHTML = "";
+  $("detail").innerHTML = `
+    <h2>Tạo mã băm flag</h2>
+    <p class="desc">Nhập flag thật, copy mã băm dán vào flagHash của bài. Công cụ này chỉ chạy trên máy bạn.</p>
+    <input id="hin" placeholder="CTF{...}" autocomplete="off">
+    <button class="btn" id="hbtn">Tạo mã băm</button>
+    <div class="code" id="hout">...</div>`;
+  $("hbtn").onclick = async () => { $("hout").textContent = await sha256($("hin").value.trim()); };
+}
+
+renderScore();
+if (location.hash === "#hash") showHashTool();
+else { renderList(); $("detail").innerHTML = "<p class='desc'>Chọn một bài ở danh sách bên trái.</p>"; if (CHALLENGES[0]) show(CHALLENGES[0].id); }
+</script>
+</body>
+</html>
