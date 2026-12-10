@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+ <div>
+  <span class="tag">● Cổng nội bộ an toàn</span>
+  <h1>Quản lý mọi thứ,<br><span>chỉ dành cho admin.</span></h1>
+  <p class="lead">Nebula Portal là trung tâm điều hành của Nebula Corp. Khu vực quản trị được bảo vệ nghiêm ngặt: chỉ tài khoản có vai trò <b>admin</b> mới truy cập được.</p>
+  <div class="stats"><div><b>99.9%</b><small>Uptime</small></div><div><b>256-bit</b><small>Mã hóa</small></div><div><b>0</b><small>Sự cố</small></div></div>
+ </div>
+ <div class="card">
+  {% if profile %}
+   <h2>Xin chào, {{ profile.username }} 👋</h2>
+   <p class="sub">Bạn đã đăng nhập với vai trò <span class="pill {{ 'admin' if profile.role=='admin' else '' }}">{{ profile.role }}</span></p>
+   <a class="btn" href="/me">Xem hồ sơ</a>
+   <a class="btn ghost" href="/admin">Vào khu vực quản trị</a>
+  {% else %}
+   <h2>Đăng nhập</h2><p class="sub">Nhập tên để tạo phiên làm việc.</p>
+   <form method="post" action="/login">
+    <label>Tên người dùng</label>
+    <input name="username" placeholder="vd: neo" maxlength="24" required>
+    <button class="btn">Tiếp tục →</button>
+   </form>
+  {% endif %}
+ </div>
+</section>
+{% endblock %}

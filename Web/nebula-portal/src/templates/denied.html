@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}403 · Nebula Portal{% endblock %}
+{% block content %}
+<div class="center"><div class="err">403</div>
+<h2 style="margin-bottom:10px">Truy cập bị từ chối</h2>
+<p class="lead">Khu vực này chỉ dành cho <b>admin</b>.{% if profile %} Vai trò hiện tại của bạn là <span class="pill">{{ profile.role }}</span>.{% endif %}</p>
+<a class="btn" href="/">Về trang chủ</a></div>
+{% endblock %}

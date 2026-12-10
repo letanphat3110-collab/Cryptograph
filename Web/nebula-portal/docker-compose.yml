@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    ports: ["8001:5000"]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    read_only: true
+    security_opt: ["no-new-privileges:true"]

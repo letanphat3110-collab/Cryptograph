@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Hồ sơ · Nebula Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width:460px;width:100%">
+ <h2>Hồ sơ của bạn</h2><p class="sub">Thông tin phiên hiện tại.</p>
+ {% if profile %}
+ <div class="row"><span>Tên người dùng</span><b>{{ profile.username }}</b></div>
+ <div class="row"><span>Vai trò</span><b class="pill {{ 'admin' if profile.role=='admin' else '' }}">{{ profile.role }}</b></div>
+ <div class="row"><span>Trạng thái</span><b>Đang hoạt động</b></div>
+ <a class="btn ghost" href="/admin">Khu vực quản trị</a>
+ {% else %}<p class="sub">Bạn chưa đăng nhập.</p><a class="btn" href="/">Đăng nhập</a>{% endif %}
+</div>
+{% endblock %}
