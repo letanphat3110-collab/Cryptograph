@@ -1,0 +1,35 @@
+name: "XOR Warmup"
+author: "TanPhat"
+category: Crypto
+description: |
+  Mình vừa học về mật mã và tự viết một chương trình mã hóa flag.
+  Mình dùng một khóa ngẫu nhiên, ngắn, lặp lại. Chắc là an toàn rồi nhỉ?
+
+  Bạn được cho:
+  - `chall.py`: đoạn code mã hóa
+  - `output.txt`: bản mã (dạng hex)
+
+  Hãy tìm lại flag ban đầu.
+
+  **Định dạng flag:** `CTF{...}`
+value: 100
+type: standard
+state: hidden
+
+flags:
+  - CTF{W3lc0me_t0_CTF}
+
+tags:
+  - xor
+  - beginner
+
+hints:
+  - XOR có tính chất: A ^ B ^ B = A.
+  - content: Bạn đã biết 4 ký tự đầu tiên của flag rồi đấy.
+    cost: 10
+
+files:
+  - dist/chall.py
+  - dist/output.txt
+
+version: "0.1"
