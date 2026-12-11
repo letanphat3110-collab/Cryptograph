@@ -315,7 +315,8 @@ async function store(ch){
 /* ---------- Giao diện ---------- */
 const $=id=>document.getElementById(id);
 let activeCat="Tất cả", current=null;
-const LEVELS={easy:"Dễ",medium:"Trung bình",hard:"Khó",insane:"Rất khó"};
+const LV_ALIAS={"dễ":"easy","trung bình":"medium","khó":"hard","rất khó":"insane"};
+function levelOf(c){ const v=String((c&&(c.level||c.Level))||"").trim().toLowerCase(); return LEVELS[v]?v:(LV_ALIAS[v]||""); }
 const HUES={Web:215,Crypto:265,Forensics:22,Misc:168,Pwn:350,Reverse:45};
 function catHue(cat){
   if(HUES[cat]!==undefined) return HUES[cat];
@@ -351,7 +352,7 @@ function renderGrid(){
       const t=document.createElement("button"); t.type="button"; t.className="tile"+(solved[c.id]?" solved":"");
       const n=document.createElement("strong"); n.textContent=c.title;
       const p=document.createElement("span"); p.textContent=c.points;
-      if(LEVELS[c.level]){ const b=document.createElement("em"); b.className="lv lv-"+c.level; b.textContent=LEVELS[c.level]; t.appendChild(b); }
+      const lv=levelOf(c); if(lv){ const b=document.createElement("em"); b.className="lv lv-"+lv; b.textContent=LEVELS[lv]; t.appendChild(b); }
       t.append(n,p); t.onclick=()=>openChallenge(c); row.appendChild(t);
     });
     sec.append(h,row); g.appendChild(sec);
@@ -362,7 +363,7 @@ function showMsg(kind,text){ const m=$("dMsg"); m.className="msg "+kind; m.textC
 function openChallenge(c){
   current=c;
   $("dTitle").textContent=c.title;
-  $("dMeta").textContent=c.cat+" · "+c.points+" điểm"+(Level[c.level]?" · "+Level[c.level]:"");
+  $("dMeta").textContent=c.cat+" · "+c.points+" điểm"+(levelOf(c)?" · "+LEVELS[levelOf(c)]:"");
   $("dMeta").style.setProperty("--c","hsl("+catHue(c.cat)+" 72% var(--cl))");
   $("dDesc").textContent=c.desc;
   const f=$("dFiles"); f.textContent="";
