@@ -362,7 +362,7 @@ function showMsg(kind,text){ const m=$("dMsg"); m.className="msg "+kind; m.textC
 function openChallenge(c){
   current=c;
   $("dTitle").textContent=c.title;
-  $("dMeta").textContent=c.cat+" · "+c.points+" điểm"+(LEVELS[c.level]?" · "+LEVELS[c.level]:"");
+  $("dMeta").textContent=c.cat+" · "+c.points+" điểm"+(Level[c.level]?" · "+Level[c.level]:"");
   $("dMeta").style.setProperty("--c","hsl("+catHue(c.cat)+" 72% var(--cl))");
   $("dDesc").textContent=c.desc;
   const f=$("dFiles"); f.textContent="";
