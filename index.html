@@ -231,30 +231,6 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
    Flag KHÔNG được ghi thẳng vào file, chỉ ghi hash.
    ===================================================================== */
 const CHALLENGES = [
-  {
-    id: "welcome", title: "Chào mừng", cat: "Misc", points: 50, level: "easy",
-    desc: "Đề khởi động. Flag nằm ngay trong câu này:\n\nFIA{chao_mung_den_voi_ctf}\n\nChép đúng và nộp để làm quen với giao diện.",
-    files: [], hints: [],
-    hash: "888219d13fdad084b76cf2037268267f0f00ea4b0718bf9024b6d44e17b279df"
-  },
-  {
-    id: "base64", title: "Chuỗi lạ", cat: "Crypto", points: 100, level: "easy",
-    desc: "Bạn nhặt được một chuỗi trên bảng trắng của phòng lab:\n\nRklBe2Jhc2U2NF9raG9uZ19waGFpX21hX2hvYX0=\n\nHãy đọc nội dung thật của nó.",
-    files: [], hints: ["Các ký tự cuối là dấu = thường gặp ở một kiểu biểu diễn nhị phân thành văn bản."],
-    hash: "4537d7a4605493bd893497657bd47fb43a26f3388ae7c18ad1d7e26afa82d3e1"
-  },
-  {
-    id: "caesar", title: "Hoàng đế gửi thư", cat: "Crypto", points: 100, level: "easy",
-    desc: "Một người bạn học lịch sử La Mã gửi cho bạn:\n\nILD{odp_txhq_fdhvdu}\n\nDấu ngoặc và dấu gạch dưới vẫn giữ nguyên. Hãy giải mã.",
-    files: [], hints: ["Mỗi chữ cái bị dịch đi một số vị trí cố định trong bảng chữ cái.", "Phần mở đầu của flag luôn là FIA, so sánh với ILD để tìm độ dịch."],
-    hash: "ad387561fb6f4cb9c1ed7330623e79208d7cf246da5e39d92545e99318bb84db"
-  },
-  {
-    id: "source", title: "Hai chữ số một ký tự", cat: "Misc", points: 150, level: "medium",
-    desc: "Dãy số sau là mã ASCII viết ở dạng thập lục phân:\n\n46 49 41 7b 76 69 65 77 5f 73 6f 75 72 63 65 5f 6c 61 5f 62 61 6e 7d\n\nĐổi từng cặp thành ký tự để lấy flag.",
-    files: [], hints: ["Cặp 46 tương ứng chữ F trong bảng ASCII."],
-    hash: "866b96b8ff1dda71fd25adf02625d22fb79475d54de86b3c3def939f80c3d0cf"
-  }
   /* Thêm đề mới: sao chép một khối { ... } ở trên, nhớ thêm dấu phẩy giữa các khối. */
 ];
 
