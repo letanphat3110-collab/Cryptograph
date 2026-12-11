@@ -315,6 +315,7 @@ async function store(ch){
 /* ---------- Giao diện ---------- */
 const $=id=>document.getElementById(id);
 let activeCat="Tất cả", current=null;
+const LEVELS={easy:"Dễ",medium:"Trung bình",hard:"Khó",insane:"Rất khó"};
 const LV_ALIAS={"dễ":"easy","trung bình":"medium","khó":"hard","rất khó":"insane"};
 function levelOf(c){ const v=String((c&&(c.level||c.Level))||"").trim().toLowerCase(); return LEVELS[v]?v:(LV_ALIAS[v]||""); }
 const HUES={Web:215,Crypto:265,Forensics:22,Misc:168,Pwn:350,Reverse:45};
