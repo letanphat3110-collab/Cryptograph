@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTF Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#fff;--jumbo:#e9ecef;--field:#fff;--fline:#ced4da;--me:#e7f1ff;--bg:#fff;--ink:#212529;--muted:#6c757d;--line:#dee2e6;--dark:#343a40;--accent:#007bff;--ok:#28a745;--bad:#dc3545;
+  --mono:SFMono-Regular,Consolas,Menlo,monospace;--sans:"Lato",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#040705;--panel:#09110b;--ink:#d4f7de;--muted:#6c9a7c;--line:#17331f;
+  --accent:#00ff66;--accent2:#12e0c4;--accent-ink:#031208;
+  --ok:#3dff8f;--ok-bg:#0b2d19;--ok-ink:#3dff8f;--bad:#ff4d63;--bad-bg:#2b1017;--bad-ink:#ff4d63;
+  --jumbo:#09110b;--field:#040705;--fline:#17331f;--me:#0b2d19;
+  --nav:#09110b;--tile:#09110b;--tile-h:#0d1b11;--tile-ink:#d4f7de}
+:root[data-theme=dark] body{background:radial-gradient(900px 420px at 85% -80px,color-mix(in srgb,var(--accent) 14%,transparent),transparent),var(--bg)}
+:root[data-theme=dark] .nav,:root[data-theme=dark] .jumbo{border-bottom:1px solid var(--line)}
+:root[data-theme=dark] .nav a{color:var(--muted)}
+:root[data-theme=dark] .nav a:hover,:root[data-theme=dark] .nav a.on,:root[data-theme=dark] .nav a.brand{color:var(--accent)}
+:root[data-theme=dark] #who{color:var(--muted)}
+:root[data-theme=dark] .nbtn{color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] .nbtn:hover{border-color:var(--accent);background:none}
+:root[data-theme=dark] .jumbo h1,:root[data-theme=dark] .home h1{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=dark] .bar i,:root[data-theme=dark] button.go{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+:root[data-theme=dark] .tile{border:1px solid var(--line)}
+:root[data-theme=dark] .tile:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 22px -8px var(--accent)}
+:root[data-theme=dark] .tile.solved,:root[data-theme=dark] .tile.solved:hover{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+:root[data-theme=dark] dialog{border:1px solid var(--line)}
+:root[data-theme=dark] dialog::backdrop{background:rgba(0,6,2,.75)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;min-height:100vh}
+[hidden]{display:none!important}
+.nav{position:sticky;top:0;z-index:20;background:var(--nav,#343a40);padding:8px 20px;color:#fff}
+.nav .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:1040px;margin:0 auto}
+.nav a.brand{color:#fff}
+.brand{font-weight:700;font-size:20px;margin-right:18px}
+.nav a{color:rgba(255,255,255,.6);text-decoration:none;padding:6px 10px}
+.nav a:hover,.nav a.on{color:#fff}
+.sp{flex:1}
+#who{color:rgba(255,255,255,.7);font-size:14px;margin-right:8px}
+.nbtn{font:inherit;font-size:14px;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:4px 12px;cursor:pointer}
+.nbtn:hover{background:rgba(255,255,255,.12)}
+.jumbo{background:var(--jumbo);padding:44px 20px;text-align:center;margin-bottom:28px}
+.jumbo h1{margin:0;font-size:clamp(32px,5vw,48px)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 24px}
+.home{text-align:center;padding:12vh 20px 8vh}
+.home h1{font-size:clamp(34px,6vw,56px);margin:0 0 14px}
+.home h5{font-size:20px;font-weight:400;color:var(--muted);margin:0 0 12px}
+.card{max-width:420px;margin:0 auto;padding:24px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.pw{text-align:center;padding:28px;color:var(--muted);font-size:13px}
+.sub{color:var(--muted);margin:6px 0 16px}
+.stat{text-align:center;color:var(--muted);margin:0 0 10px}
+.stat b{color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:24px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+section.cat{margin-bottom:28px}
+section.cat h3{margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);text-align:center;font-size:24px}
+.cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.tile{font:inherit;color:var(--tile-ink,#fff);background:var(--tile,#343a40);border:0;border-radius:4px;padding:14px 18px;min-width:180px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.tile:hover{background:var(--tile-h,#23272b)}
+.tile span{opacity:.75;font-size:14px}
+.tile.solved{background:var(--ok)}
+.tile.solved:hover{background:#218838}
+.tile.solved strong::before{content:"\2713  "}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{border-bottom:2px solid var(--line)}
+tr.me td{background:var(--me);font-weight:700}
+dialog{border:0;border-radius:6px;background:var(--panel);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:20px 24px 24px}
+.dlg-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dlg-top>div{flex:1;text-align:center}
+.dlg h2{margin:0;font-size:26px}
+.dlg .meta{color:var(--muted);margin-top:2px}
+.x{font:inherit;font-size:24px;line-height:1;border:0;background:none;color:var(--muted);cursor:pointer;padding:0 6px}
+.desc{white-space:pre-wrap;margin:16px 0;padding-top:16px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.files{text-align:center}
+.files a{display:inline-block;margin:0 6px 8px;padding:6px 14px;border-radius:4px;background:var(--accent);color:var(--accent-ink,#fff);text-decoration:none;font-size:14px}
+details.hint{border-top:1px solid var(--line);padding:8px 0}
+details.hint summary{cursor:pointer;color:var(--muted);font-size:14px}
+details.hint p{margin:8px 0 2px}
+details.hint p b{color:var(--muted);margin-right:10px}
+form.submit{display:flex;gap:8px;margin-top:16px}
+input[type=text],input[type=password],textarea{flex:1;min-width:0;font:inherit;padding:8px 12px;border:1px solid var(--fline);border-radius:4px;background:var(--field);color:var(--ink)}
+textarea{resize:vertical}
+button.go{font:inherit;padding:8px 18px;border:0;border-radius:4px;background:var(--accent);color:var(--accent-ink,#fff);cursor:pointer}
+button.go:hover{filter:brightness(.92)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:4px;display:none}
+.msg.ok{display:block;background:var(--ok-bg,#d4edda);color:var(--ok-ink,#155724)}
+.msg.bad{display:block;background:var(--bad-bg,#f8d7da);color:var(--bad-ink,#721c24)}
+.ghost{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);cursor:pointer}
+.ghost:hover{border-color:var(--accent)}
+.aform{display:grid;gap:8px;margin:14px 0}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+footer{max-width:1040px;margin:24px auto 0;padding:0 20px 48px;color:var(--muted);font-size:14px}
+footer details{border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+footer summary{cursor:pointer}
+footer .row{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;color:var(--ink)}
+.reset{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;margin-top:14px}
+@media (max-width:520px){footer .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="in">
+  <a href="#" class="brand" id="nHome">CTF Board</a>
+  <a href="#" id="nScore">Scoreboard</a><a href="#" id="nChal">Challenges</a>
+  <span class="sp"></span>
+  <a href="#" id="nReg">Register</a><a href="#" id="nLog">Login</a>
+  <span id="who" hidden></span>
+  <button class="nbtn" id="adminBtn" type="button" hidden>+ Thêm đề</button>
+  <a href="#" id="logout" hidden>Logout</a>
+  <button class="nbtn" id="theme" type="button" aria-label="Đổi giao diện sáng/tối">&#9728;</button>
+</div></nav>
+
+<main>
+  <section id="vHome" class="home">
+    <h1>CTF Board</h1>
+    <h5>Nền tảng thi CTF nhỏ chạy ngay trên trình duyệt. Chọn đề, tìm flag và nộp để ghi điểm.</h5>
+    <p class="sub">Bấm <b>Register</b> để vào bằng tên của bạn, hoặc <b>Login</b> để đăng nhập admin.</p>
+    <p><button class="go" id="hChal" type="button">Xem các đề</button></p>
+  </section>
+
+  <section id="vAuth" hidden>
+    <div class="jumbo"><h1 id="authTitle">Login</h1></div>
+    <div class="wrap"><div class="card">
+      <p class="sub">Nhập tên để vào làm bài (thí sinh).</p>
+      <form class="submit" id="uForm"><input type="text" id="uName" placeholder="Tên của bạn" maxlength="24" required><button class="go" type="submit">Vào</button></form>
+      <details class="hint"><summary>Đăng nhập admin</summary>
+        <form class="submit" id="aLogin"><input type="text" id="aEmail" placeholder="Email admin" autocomplete="off" hidden><input type="password" id="aPw" placeholder="Mật khẩu admin" autocomplete="off"><button class="go" type="submit">Đăng nhập</button></form>
+      </details>
+      <div class="msg" id="lMsg" role="status"></div>
+    </div></div>
+  </section>
+
+  <section id="vChal" hidden>
+    <div class="jumbo"><h1>Challenges</h1></div>
+    <div class="wrap">
+      <p class="stat"><b id="sPoints">0</b> điểm · <b id="sSolved">0/0</b> đã giải</p>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div id="filters" hidden></div>
+      <div id="grid"></div>
+    </div>
+  </section>
+
+  <section id="vScore" hidden>
+    <div class="jumbo"><h1>Scoreboard</h1></div>
+    <div class="wrap"><table id="sbTable"></table></div>
+  </section>
+</main>
+
+<footer id="tools" hidden>
+    <details>
+      <summary>Công cụ hash (đề: id + flag; mật khẩu admin: id = admin)</summary>
+      <div class="row">
+        <input type="text" id="hId" placeholder="id đề (vd: caesar)" autocomplete="off">
+        <input type="text" id="hFlag" placeholder="flag (vd: FIA{...})" autocomplete="off">
+      </div>
+      <output id="hOut">Nhập id và flag để lấy chuỗi hash dán vào trường "hash".</output>
+    </details>
+    <button class="reset" id="reset" type="button">Xóa tiến độ đã lưu trên trình duyệt này</button>
+  </footer>
+<div class="pw">Giao diện lấy cảm hứng từ CTFd</div>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="dlg">
+    <div class="dlg-top">
+      <div>
+        <h2 id="dTitle"></h2>
+        <div class="meta" id="dMeta"></div>
+      </div>
+      <button class="x" id="dClose" type="button" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="desc" id="dDesc"></div>
+    <div class="files" id="dFiles"></div>
+    <div id="dHints"></div>
+    <form class="submit" id="dForm" autocomplete="off">
+      <input type="text" id="dInput" placeholder="FIA{...}" aria-label="Flag" spellcheck="false" autocapitalize="off">
+      <button class="go" type="submit">Nộp flag</button>
+    </form>
+    <div class="msg" id="dMsg" role="status"></div>
+  </div>
+</dialog>
+
+<dialog id="adm" aria-label="Thêm đề">
+  <div class="dlg">
+    <div class="dlg-top"><h2>Thêm đề mới</h2><button class="x" id="aClose" type="button" aria-label="Đóng">&times;</button></div>
+    <form class="aform" id="aForm" autocomplete="off">
+      <input type="text" id="aId" placeholder="id (không dấu, không đổi sau này, vd: sqli1)" required>
+      <input type="text" id="aTitle" placeholder="Tên đề" required>
+      <input type="text" id="aCat" placeholder="Thể loại (Web, Crypto, Forensics...)" required>
+      <input type="text" id="aPts" placeholder="Điểm" inputmode="numeric" required>
+      <textarea id="aDesc" rows="4" placeholder="Mô tả đề"></textarea>
+      <textarea id="aFiles" rows="2" placeholder="File đính kèm, mỗi dòng: tên|đường dẫn"></textarea>
+      <textarea id="aHints" rows="2" placeholder="Gợi ý, mỗi dòng một gợi ý (chia nhỏ 1a, 1b... bằng dấu || trong cùng dòng)"></textarea>
+      <input type="text" id="aFlag" placeholder="Flag đúng (chỉ lưu mã hash)" required>
+      <button class="go" type="submit">Lưu đề</button>
+    </form>
+    <div class="msg" id="aMsg" role="status"></div>
+    <div id="aList"></div>
+    <textarea id="aJson" rows="3" placeholder="JSON các đề đã thêm: bấm Xuất để lấy, hoặc dán vào rồi bấm Nhập" style="width:100%;margin-top:12px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" id="aExport" type="button">Xuất JSON</button><button class="ghost" id="aImport" type="button">Nhập JSON</button></div>
+  </div>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   DANH SÁCH ĐỀ — chỉnh ở đây.
+   Mỗi đề gồm:
+     id     : chuỗi duy nhất, không đổi sau khi đã tạo hash
+     title  : tên đề
+     cat    : thể loại (Web, Crypto, Forensics, Misc, Pwn, Reverse...)
+     points : điểm
+     desc   : mô tả đề (xuống dòng bằng \n)
+     files  : [{name:"tên hiển thị", url:"đường dẫn tải"}]  (có thể để [])
+     hints  : ["gợi ý 1", {sub:["phần a","phần b"]}]  (sub = gợi ý lớn chia nhỏ 2a, 2b)                        (có thể để [])
+     hash   : SHA-256 của  id + ":" + flag  (xem công cụ ở cuối trang)
+   Flag KHÔNG được ghi thẳng vào file, chỉ ghi hash.
+   ===================================================================== */
+const CHALLENGES = [
+  /* Thêm đề mới: sao chép một khối { ... } ở trên, nhớ thêm dấu phẩy giữa các khối. */
+];
+
+/* ---------- SHA-256 ---------- */
+function sha256Fallback(str){
+  const k=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes=Array.from(new TextEncoder().encode(str)), bitLen=bytes.length*8;
+  bytes.push(0x80); while(bytes.length%64!==56) bytes.push(0);
+  for(let i=7;i>=0;i--) bytes.push(i>3?0:(bitLen>>>(i*8))&255);
+  const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<bytes.length;o+=64){
+    const w=new Array(64);
+    for(let i=0;i<16;i++) w[i]=(bytes[o+i*4]<<24)|(bytes[o+i*4+1]<<16)|(bytes[o+i*4+2]<<8)|bytes[o+i*4+3];
+    for(let i=16;i<64;i++){
+      const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);
+      const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+    }
+    let [a,b,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25), ch=(e&f)^(~e&g);
+      const t1=(hh+S1+ch+k[i]+w[i])|0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22), mj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+mj)|0;
+      hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    h[0]=(h[0]+a)|0;h[1]=(h[1]+b)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;
+    h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0;
+  }
+  return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+async function sha256(str){
+  try{
+    if(window.crypto && crypto.subtle){
+      const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+  }catch(e){}
+  return sha256Fallback(str);
+}
+
+/* ---------- Tiến độ (lưu trong trình duyệt) ---------- */
+/* Mật khẩu admin: lưu dưới dạng hash của "admin:" + mật khẩu. Đổi bằng công cụ hash ở chân trang (id = admin). */
+const ADMIN_HASH="d9df9cd09365e63531fd1a6c095d38686a24bc1546b27daa9e21578d9a8fd175";
+/* Điền cấu hình Firebase của bạn để đề admin thêm được lưu chung cho mọi trình duyệt.
+   Để trống apiKey thì đề chỉ lưu trong trình duyệt đang dùng (chế độ cũ). */
+const FIREBASE_CONFIG={apiKey: "AIzaSyDU4o7gVrUJHtgp9DNpsMG8Cn2W95_l_xY",
+    authDomain: "ctf-board.firebaseapp.com",
+    projectId: "ctf-board",
+    storageBucket: "ctf-board.firebasestorage.app",
+    messagingSenderId: "990549042607",
+    appId: "1:990549042607:web:564a08aac3973a1a1abb5a",
+    measurementId: "G-0M4PC66CLE"};
+let db=null, auth=null, remote=[];
+let solved={}, me=null, custom=[];
+const SKEY="ctf-session", CKEY="ctf-custom";
+try{ me=JSON.parse(localStorage.getItem(SKEY)||"null"); }catch(e){ me=null; }
+try{ custom=JSON.parse(localStorage.getItem(CKEY)||"[]")||[]; }catch(e){ custom=[]; }
+const all=()=>[...CHALLENGES,...custom];
+const pkey=()=>"ctf-solved:"+me.role+":"+me.name;
+function loadSolved(){ try{ solved=JSON.parse(localStorage.getItem(pkey())||"{}")||{}; }catch(e){ solved={}; } }
+function saveSolved(){ try{ localStorage.setItem(pkey(), JSON.stringify(solved)); }catch(e){} }
+function saveCustom(){ try{ localStorage.setItem(CKEY, JSON.stringify(custom)); }catch(e){} }
+/* Ghi các đề đã giải của thí sinh lên Firestore (mỗi trình duyệt một mã ẩn danh) để có bảng xếp hạng chung. */
+async function pushSolved(){
+  if(!db||!me||me.role!=="user") return;
+  try{
+    let u=auth.currentUser; if(!u) u=(await auth.signInAnonymously()).user;
+    await db.collection("solves").doc(u.uid).set({name:me.name, solved:solved, t:Date.now()});
+  }catch(e){ console.warn("solves:",e.message); }
+}
+async function store(ch){
+  if(db){
+    const w=db.collection("challenges").doc(ch.id).set(ch);
+    const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error("quá 10 giây không có phản hồi từ Firestore (kiểm tra mạng, tắt AdBlock/VPN, database đã tạo chưa, luật đã Publish chưa)")),10000));
+    await Promise.race([w,t]);
+  }
+  else{ custom.push(ch); saveCustom(); }
+}
+
+/* ---------- Giao diện ---------- */
+const $=id=>document.getElementById(id);
+let activeCat="Tất cả", current=null;
+const HUES={Web:215,Crypto:265,Forensics:22,Misc:168,Pwn:350,Reverse:45};
+function catHue(cat){
+  if(HUES[cat]!==undefined) return HUES[cat];
+  let n=0; for(const ch of cat) n=(n*31+ch.charCodeAt(0))%360; return n;
+}
+
+function renderStats(){
+  const total=all().length, done=all().filter(c=>solved[c.id]).length;
+  const pts=all().filter(c=>solved[c.id]).reduce((s,c)=>s+c.points,0);
+  $("sPoints").textContent=pts;
+  $("sSolved").textContent=done+"/"+total;
+  $("bar").style.width=(total?done/total*100:0)+"%";
+}
+function renderFilters(){
+  const cats=["Tất cả",...new Set(all().map(c=>c.cat))];
+  const box=$("filters"); box.textContent="";
+  cats.forEach(cat=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=cat;
+    b.setAttribute("aria-pressed", String(cat===activeCat));
+    b.onclick=()=>{activeCat=cat; renderFilters(); renderGrid();};
+    box.appendChild(b);
+  });
+}
+function renderGrid(){
+  const g=$("grid"); g.textContent="";
+  const cats=[...new Set(all().map(c=>c.cat))];
+  cats.forEach(cat=>{
+    const sec=document.createElement("section"); sec.className="cat";
+    const h=document.createElement("h3"); h.textContent=cat;
+    const row=document.createElement("div"); row.className="cards";
+    all().filter(c=>c.cat===cat).forEach(c=>{
+      const t=document.createElement("button"); t.type="button"; t.className="tile"+(solved[c.id]?" solved":"");
+      const n=document.createElement("strong"); n.textContent=c.title;
+      const p=document.createElement("span"); p.textContent=c.points;
+      t.append(n,p); t.onclick=()=>openChallenge(c); row.appendChild(t);
+    });
+    sec.append(h,row); g.appendChild(sec);
+  });
+  if(!cats.length) g.textContent="Chưa có đề nào.";
+}
+function showMsg(kind,text){ const m=$("dMsg"); m.className="msg "+kind; m.textContent=text; }
+function openChallenge(c){
+  current=c;
+  $("dTitle").textContent=c.title;
+  $("dMeta").textContent=c.cat+" · "+c.points+" điểm";
+  $("dMeta").style.setProperty("--c","hsl("+catHue(c.cat)+" 72% var(--cl))");
+  $("dDesc").textContent=c.desc;
+  const f=$("dFiles"); f.textContent="";
+  (c.files||[]).forEach(x=>{ if(/^\s*(javascript|data):/i.test(x.url)) return; const a=document.createElement("a"); a.href=x.url; a.textContent=x.name; a.download=""; f.appendChild(a); });
+  const hb=$("dHints"); hb.textContent="";
+  (c.hints||[]).forEach((t,i)=>{
+    const d=document.createElement("details"); d.className="hint";
+    const s=document.createElement("summary"); s.textContent="Gợi ý "+(i+1);
+    d.appendChild(s);
+    const parts=Array.isArray(t)?t:(t&&Array.isArray(t.sub)?t.sub:(typeof t==="string"&&t.includes("||")?t.split("||").map(x=>x.trim()).filter(Boolean):[t]));
+    parts.forEach((x,k)=>{
+      const p=document.createElement("p");
+      if(parts.length>1){ const l=document.createElement("b"); l.textContent=(i+1)+String.fromCharCode(97+k); p.appendChild(l); }
+      p.appendChild(document.createTextNode(String(x))); d.appendChild(p);
+    });
+    hb.appendChild(d);
+  });
+  $("dInput").value=""; $("dMsg").className="msg";
+  if(solved[c.id]) showMsg("ok","Bạn đã giải đề này rồi.");
+  $("dlg").showModal();
+  $("dInput").focus();
+}
+$("dClose").onclick=()=>$("dlg").close();
+$("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
+
+$("dForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if(!current) return;
+  const flag=$("dInput").value.trim();
+  if(!flag){ showMsg("bad","Hãy nhập flag trước khi nộp."); return; }
+  const hash=await sha256(current.id+":"+flag);
+  if(hash===current.hash){
+    const first=!solved[current.id];
+    solved[current.id]=true; saveSolved(); pushSolved();
+    showMsg("ok", first ? "Đúng rồi! +"+current.points+" điểm." : "Đúng, nhưng bạn đã giải đề này trước đó.");
+    renderStats(); renderGrid();
+  }else{
+    showMsg("bad","Chưa đúng. Kiểm tra lại định dạng flag và chữ hoa, chữ thường.");
+  }
+});
+
+/* ---------- Công cụ tạo hash ---------- */
+async function updateHash(){
+  const id=$("hId").value.trim(), flag=$("hFlag").value.trim();
+  $("hOut").textContent = (id&&flag) ? await sha256(id+":"+flag) : 'Nhập id và flag để lấy chuỗi hash dán vào trường "hash".';
+}
+$("hId").addEventListener("input",updateHash);
+$("hFlag").addEventListener("input",updateHash);
+
+$("reset").onclick=()=>{
+  if(!confirm("Xóa toàn bộ tiến độ đã lưu?")) return;
+  solved={}; saveSolved(); renderStats(); renderGrid();
+};
+
+
+/* ---------- Đăng nhập và phân quyền ---------- */
+const isAdmin=()=>!!me&&me.role==="admin";
+function nav(){
+  const on=!!me;
+  ["nReg","nLog"].forEach(i=>$(i).hidden=on);
+  $("logout").hidden=!on; $("who").hidden=!on;
+  $("adminBtn").hidden=!isAdmin(); $("tools").hidden=!isAdmin();
+  if(on) $("who").textContent=(isAdmin()?"admin":"thí sinh")+" · "+me.name;
+}
+function enter(){ nav(); loadSolved(); pushSolved(); activeCat="Tất cả"; renderFilters(); renderGrid(); renderStats(); route("c"); }
+function setMe(x){ me=x; try{ localStorage.setItem(SKEY,JSON.stringify(x)); }catch(e){} enter(); }
+$("uForm").onsubmit=e=>{ e.preventDefault(); const n=$("uName").value.trim(); if(n) setMe({role:"user",name:n}); };
+$("aLogin").onsubmit=async e=>{
+  e.preventDefault();
+  let ok=false;
+  if(auth){ try{ await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPw").value); ok=true; }catch(err){} }
+  else ok=(await sha256("admin:"+$("aPw").value)===ADMIN_HASH);
+  if(ok){ $("aPw").value=""; setMe({role:"admin",name:"admin"}); }
+  else{ const m=$("lMsg"); m.className="msg bad"; m.textContent="Sai mật khẩu admin."; }
+};
+$("logout").onclick=()=>{
+  me=null; try{ localStorage.removeItem(SKEY); }catch(e){}
+  if(auth) auth.signOut();
+  $("dlg").close(); $("adm").close(); $("lMsg").className="msg"; nav(); route("h");
+};
+
+/* ---------- Admin: thêm, xóa, xuất, nhập đề ---------- */
+const amsg=(k,t)=>{ const m=$("aMsg"); m.className="msg "+k; m.textContent=t; };
+const refresh=()=>{ renderAdm(); renderFilters(); renderGrid(); renderStats(); };
+function renderAdm(){
+  const l=$("aList"); l.textContent="";
+  custom.forEach((c,i)=>{
+    const d=document.createElement("div"); d.className="arow";
+    const t=document.createElement("span"); t.textContent=c.id+" · "+c.title+" ("+c.points+")";
+    const b=document.createElement("button"); b.type="button"; b.className="ghost"; b.textContent="Xóa";
+    b.onclick=async()=>{ if(!isAdmin()) return; try{ if(db) await db.collection("challenges").doc(c.id).delete(); else{ custom.splice(i,1); saveCustom(); } }catch(err){ amsg("bad","Không xóa được: "+err.message); } refresh(); };
+    d.append(t,b); l.appendChild(d);
+  });
+}
+$("adminBtn").onclick=()=>{ if(!isAdmin()) return; renderAdm(); $("adm").showModal(); };
+$("aClose").onclick=()=>$("adm").close();
+$("aForm").onsubmit=async e=>{
+  e.preventDefault(); if(!isAdmin()) return;
+  const id=$("aId").value.trim();
+  if(all().some(c=>c.id===id)){ amsg("bad","id này đã tồn tại, hãy chọn id khác."); return; }
+  const lines=v=>$(v).value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const ch={
+    id, title:$("aTitle").value.trim(), cat:$("aCat").value.trim(), points:parseInt($("aPts").value,10)||0,
+    desc:$("aDesc").value, hints:lines("aHints").map(l=>l.includes("||")?{sub:l.split("||").map(x=>x.trim()).filter(Boolean)}:l),
+    files:lines("aFiles").map(l=>{ const [n,...u]=l.split("|"); return {name:n.trim(), url:(u.join("|").trim()||n.trim())}; }),
+    hash:await sha256(id+":"+$("aFlag").value.trim())
+  };
+  if(auth&&!(auth.currentUser&&auth.currentUser.email)){ amsg("bad","Chưa đăng nhập Firebase bằng email admin. Hãy bấm Logout rồi đăng nhập admin lại bằng email và mật khẩu."); return; }
+  amsg("ok","Đang lưu...");
+  try{ await store(ch); }catch(err){ amsg("bad","Không lưu được: "+err.message); return; }
+  e.target.reset(); amsg("ok","Đã lưu đề "+id+"."); refresh();
+};
+$("aExport").onclick=()=>{ $("aJson").value=JSON.stringify(custom,null,1); };
+$("aImport").onclick=async()=>{
+  if(!isAdmin()) return;
+  try{
+    const arr=JSON.parse($("aJson").value); if(!Array.isArray(arr)) throw 0;
+    const news=[]; arr.forEach(c=>{ if(c&&c.id&&c.hash&&!all().some(x=>x.id===c.id)) news.push({
+      id:String(c.id), title:String(c.title||c.id), cat:String(c.cat||"Misc"), points:+c.points||0, desc:String(c.desc||""),
+      files:Array.isArray(c.files)?c.files:[], hints:Array.isArray(c.hints)?c.hints.map(h=>h&&Array.isArray(h.sub)?{sub:h.sub.map(String)}:Array.isArray(h)?{sub:h.map(String)}:String(h)):[], hash:String(c.hash) }); });
+    for(const n of news) await store(n); amsg("ok","Đã nhập xong."); refresh();
+  }catch(e){ amsg("bad","JSON không hợp lệ."); }
+};
+
+/* ---------- Điều hướng và Scoreboard ---------- */
+const VIEWS={h:"vHome",a:"vAuth",c:"vChal",s:"vScore"};
+function route(v,mode){
+  if(v==="c"&&!me){ v="a"; mode="Login"; }   /* giống CTFd: chưa đăng nhập thì chuyển sang trang Login */
+  if(v==="a") $("authTitle").textContent=mode||"Login";
+  Object.keys(VIEWS).forEach(k=>{ $(VIEWS[k]).hidden=k!==v; });
+  $("nChal").classList.toggle("on",v==="c"); $("nScore").classList.toggle("on",v==="s");
+  if(v==="s") renderScore();
+  window.scrollTo(0,0);
+}
+const go=(id,v,m)=>{ $(id).onclick=e=>{ e.preventDefault(); route(v,m); }; };
+go("nHome","h"); go("nChal","c"); go("nScore","s"); go("nReg","a","Register"); go("nLog","a","Login");
+$("hChal").onclick=()=>route("c");
+function setTheme(t){ document.documentElement.dataset.theme=t; try{ localStorage.setItem("ctf-theme",t); }catch(e){} }
+(function(){ let t="dark"; try{ t=localStorage.getItem("ctf-theme")||"dark"; }catch(e){} document.documentElement.dataset.theme=t; })();
+$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+function renderScore(){
+  const calc=d=>{ const a=all().filter(c=>d&&d[c.id]); return {p:a.reduce((t,c)=>t+c.points,0), k:a.length}; };
+  let rows=[];
+  if(db) rows=remote.map(r=>({n:r.name,...calc(r.solved)}));
+  else{
+    const P="ctf-solved:user:", seen=new Set();
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i);
+        if(k&&k.startsWith(P)){ let d={}; try{ d=JSON.parse(localStorage.getItem(k))||{}; }catch(e){} const n=k.slice(P.length); rows.push({n,...calc(d)}); seen.add(n); }
+      }
+    }catch(e){}
+    if(me&&me.role==="user"&&!seen.has(me.name)) rows.push({n:me.name,...calc(solved)});
+  }
+  rows.sort((a,b)=>b.p-a.p||b.k-a.k);
+  const t=$("sbTable"); t.textContent="";
+  const h=t.insertRow(); ["Hạng","Thí sinh","Đã giải","Điểm"].forEach(x=>{ const c=document.createElement("th"); c.textContent=x; h.appendChild(c); });
+  rows.forEach((r,i)=>{ const tr=t.insertRow(); [i+1,r.n,r.k,r.p].forEach(v=>{ tr.insertCell().textContent=v; }); if(me&&r.n===me.name) tr.className="me"; });
+}
+
+/* Nút bấm và phím Enter chạy trực tiếp, không phụ thuộc vào việc trình duyệt cho phép gửi form
+   (một số khung xem trước HTML chặn submit nên nút "Vào", "Đăng nhập", "Nộp flag" sẽ không phản hồi). */
+function wire(form){
+  const fire=()=>{ if(form.reportValidity && !form.reportValidity()) return; form.dispatchEvent(new Event("submit",{cancelable:true})); };
+  const btn=form.querySelector("button[type=submit]");
+  if(btn){ btn.type="button"; btn.addEventListener("click",fire); }
+  form.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fire(); } }));
+}
+["uForm","aLogin","dForm","aForm"].forEach(id=>wire($(id)));
+
+if(FIREBASE_CONFIG.apiKey && window.firebase){
+  firebase.initializeApp(FIREBASE_CONFIG); db=firebase.firestore(); auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{ if(!u) auth.signInAnonymously().catch(err=>console.warn("Anonymous:",err.message)); });
+  db.collection("solves").onSnapshot(snap=>{ remote=snap.docs.map(d=>d.data()); if(!$("vScore").hidden) renderScore(); }, err=>console.warn("Firestore:",err.message));
+  $("aEmail").hidden=false; custom=[];
+  db.collection("challenges").onSnapshot(snap=>{ custom=snap.docs.map(d=>d.data()); refresh(); }, err=>console.warn("Firestore:",err.message));
+}
+if(me&&(me.role==="user"||me.role==="admin")&&typeof me.name==="string") enter(); else { me=null; nav(); route("h"); }
+</script>
+</body>
+</html>
