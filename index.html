@@ -226,10 +226,35 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
      desc   : mô tả đề (xuống dòng bằng \n)
      files  : [{name:"tên hiển thị", url:"đường dẫn tải"}]  (có thể để [])
      hints  : ["gợi ý 1", {sub:["phần a","phần b"]}]  (sub = gợi ý lớn chia nhỏ 2a, 2b)                        (có thể để [])
+     level  : "easy" | "medium" | "hard" | "insane"  (mức độ, có thể bỏ)
      hash   : SHA-256 của  id + ":" + flag  (xem công cụ ở cuối trang)
    Flag KHÔNG được ghi thẳng vào file, chỉ ghi hash.
    ===================================================================== */
 const CHALLENGES = [
+  {
+    id: "welcome", title: "Chào mừng", cat: "Misc", points: 50, level: "easy",
+    desc: "Đề khởi động. Flag nằm ngay trong câu này:\n\nFIA{chao_mung_den_voi_ctf}\n\nChép đúng và nộp để làm quen với giao diện.",
+    files: [], hints: [],
+    hash: "888219d13fdad084b76cf2037268267f0f00ea4b0718bf9024b6d44e17b279df"
+  },
+  {
+    id: "base64", title: "Chuỗi lạ", cat: "Crypto", points: 100, level: "easy",
+    desc: "Bạn nhặt được một chuỗi trên bảng trắng của phòng lab:\n\nRklBe2Jhc2U2NF9raG9uZ19waGFpX21hX2hvYX0=\n\nHãy đọc nội dung thật của nó.",
+    files: [], hints: ["Các ký tự cuối là dấu = thường gặp ở một kiểu biểu diễn nhị phân thành văn bản."],
+    hash: "4537d7a4605493bd893497657bd47fb43a26f3388ae7c18ad1d7e26afa82d3e1"
+  },
+  {
+    id: "caesar", title: "Hoàng đế gửi thư", cat: "Crypto", points: 100, level: "easy",
+    desc: "Một người bạn học lịch sử La Mã gửi cho bạn:\n\nILD{odp_txhq_fdhvdu}\n\nDấu ngoặc và dấu gạch dưới vẫn giữ nguyên. Hãy giải mã.",
+    files: [], hints: ["Mỗi chữ cái bị dịch đi một số vị trí cố định trong bảng chữ cái.", "Phần mở đầu của flag luôn là FIA, so sánh với ILD để tìm độ dịch."],
+    hash: "ad387561fb6f4cb9c1ed7330623e79208d7cf246da5e39d92545e99318bb84db"
+  },
+  {
+    id: "source", title: "Hai chữ số một ký tự", cat: "Misc", points: 150, level: "medium",
+    desc: "Dãy số sau là mã ASCII viết ở dạng thập lục phân:\n\n46 49 41 7b 76 69 65 77 5f 73 6f 75 72 63 65 5f 6c 61 5f 62 61 6e 7d\n\nĐổi từng cặp thành ký tự để lấy flag.",
+    files: [], hints: ["Cặp 46 tương ứng chữ F trong bảng ASCII."],
+    hash: "866b96b8ff1dda71fd25adf02625d22fb79475d54de86b3c3def939f80c3d0cf"
+  }
   /* Thêm đề mới: sao chép một khối { ... } ở trên, nhớ thêm dấu phẩy giữa các khối. */
 ];
 
@@ -314,7 +339,7 @@ async function store(ch){
 /* ---------- Giao diện ---------- */
 const $=id=>document.getElementById(id);
 let activeCat="Tất cả", current=null;
-const LEVELS={easy,medium,hard};
+const LEVELS={easy:"Dễ",medium:"Trung bình",hard:"Khó",insane:"Rất khó"};
 const HUES={Web:215,Crypto:265,Forensics:22,Misc:168,Pwn:350,Reverse:45};
 function catHue(cat){
   if(HUES[cat]!==undefined) return HUES[cat];
@@ -350,6 +375,7 @@ function renderGrid(){
       const t=document.createElement("button"); t.type="button"; t.className="tile"+(solved[c.id]?" solved":"");
       const n=document.createElement("strong"); n.textContent=c.title;
       const p=document.createElement("span"); p.textContent=c.points;
+      if(LEVELS[c.level]){ const b=document.createElement("em"); b.className="lv lv-"+c.level; b.textContent=LEVELS[c.level]; t.appendChild(b); }
       t.append(n,p); t.onclick=()=>openChallenge(c); row.appendChild(t);
     });
     sec.append(h,row); g.appendChild(sec);
@@ -360,7 +386,7 @@ function showMsg(kind,text){ const m=$("dMsg"); m.className="msg "+kind; m.textC
 function openChallenge(c){
   current=c;
   $("dTitle").textContent=c.title;
-  $("dMeta").textContent=c.cat+" · "+c.points+" điểm";
+  $("dMeta").textContent=c.cat+" · "+c.points+" điểm"+(LEVELS[c.level]?" · "+LEVELS[c.level]:"");
   $("dMeta").style.setProperty("--c","hsl("+catHue(c.cat)+" 72% var(--cl))");
   $("dDesc").textContent=c.desc;
   const f=$("dFiles"); f.textContent="";
@@ -464,7 +490,7 @@ $("aForm").onsubmit=async e=>{
   const lines=v=>$(v).value.split("\n").map(x=>x.trim()).filter(Boolean);
   const ch={
     id, title:$("aTitle").value.trim(), cat:$("aCat").value.trim(), points:parseInt($("aPts").value,10)||0,
-    desc:$("aDesc").value, hints:lines("aHints").map(l=>l.includes("||")?{sub:l.split("||").map(x=>x.trim()).filter(Boolean)}:l),
+    level:$("aLevel").value, desc:$("aDesc").value, hints:lines("aHints").map(l=>l.includes("||")?{sub:l.split("||").map(x=>x.trim()).filter(Boolean)}:l),
     files:lines("aFiles").map(l=>{ const [n,...u]=l.split("|"); return {name:n.trim(), url:(u.join("|").trim()||n.trim())}; }),
     hash:await sha256(id+":"+$("aFlag").value.trim())
   };
@@ -479,7 +505,7 @@ $("aImport").onclick=async()=>{
   try{
     const arr=JSON.parse($("aJson").value); if(!Array.isArray(arr)) throw 0;
     const news=[]; arr.forEach(c=>{ if(c&&c.id&&c.hash&&!all().some(x=>x.id===c.id)) news.push({
-      id:String(c.id), title:String(c.title||c.id), cat:String(c.cat||"Misc"), points:+c.points||0, desc:String(c.desc||""),
+      id:String(c.id), title:String(c.title||c.id), cat:String(c.cat||"Misc"), points:+c.points||0, level:LEVELS[c.level]?c.level:"", desc:String(c.desc||""),
       files:Array.isArray(c.files)?c.files:[], hints:Array.isArray(c.hints)?c.hints.map(h=>h&&Array.isArray(h.sub)?{sub:h.sub.map(String)}:Array.isArray(h)?{sub:h.map(String)}:String(h)):[], hash:String(c.hash) }); });
     for(const n of news) await store(n); amsg("ok","Đã nhập xong."); refresh();
   }catch(e){ amsg("bad","JSON không hợp lệ."); }
