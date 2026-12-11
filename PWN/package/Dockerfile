@@ -17,4 +17,4 @@ RUN chmod 755 /home/ctf/chall && \
 
 EXPOSE 9999
 
-CMD ["socat", "-T30", "TCP-LISTEN:9999,reuseaddr,fork", "EXEC:/home/ctf/chall,pty,stderr,setsid,sigint,sane"]
+CMD ["socat", "-T30", "TCP-LISTEN:9999,reuseaddr,fork", "EXEC:/home/ctf/chall,stderr"]

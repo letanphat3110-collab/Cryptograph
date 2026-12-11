@@ -1,4 +1,4 @@
-# Forensics - Tên đề
+# Forensics - Is_Th3_Log
 
 **Độ khó:** Dễ - Trung bình
 **Thể loại:** Forensics (PCAP)
