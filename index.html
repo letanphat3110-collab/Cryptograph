@@ -63,6 +63,8 @@ section.cat h3{margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--
 .tile{font:inherit;color:var(--tile-ink,#fff);background:var(--tile,#343a40);border:0;border-radius:4px;padding:14px 18px;min-width:180px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .tile:hover{background:var(--tile-h,#23272b)}
 .tile span{opacity:.75;font-size:14px}
+.lv{align-self:center;font-style:normal;font-size:12px;font-weight:700;padding:1px 10px;border-radius:999px;color:#111;margin-bottom:4px}
+.lv-easy{background:#3ddc84}.lv-medium{background:#ffd23f}.lv-hard{background:#ff9140}.lv-insane{background:#ff4d63}
 .tile.solved{background:var(--ok)}
 .tile.solved:hover{background:#218838}
 .tile.solved strong::before{content:"\2713  "}
@@ -195,6 +197,7 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
       <input type="text" id="aId" placeholder="id (không dấu, không đổi sau này, vd: sqli1)" required>
       <input type="text" id="aTitle" placeholder="Tên đề" required>
       <input type="text" id="aCat" placeholder="Thể loại (Web, Crypto, Forensics...)" required>
+      <select id="aLevel"><option value="">Mức độ: không đặt</option><option value="easy">Mức độ: Dễ</option><option value="medium">Mức độ: Trung bình</option><option value="hard">Mức độ: Khó</option><option value="insane">Mức độ: Rất khó</option></select>
       <input type="text" id="aPts" placeholder="Điểm" inputmode="numeric" required>
       <textarea id="aDesc" rows="4" placeholder="Mô tả đề"></textarea>
       <textarea id="aFiles" rows="2" placeholder="File đính kèm, mỗi dòng: tên|đường dẫn"></textarea>
@@ -311,6 +314,7 @@ async function store(ch){
 /* ---------- Giao diện ---------- */
 const $=id=>document.getElementById(id);
 let activeCat="Tất cả", current=null;
+const LEVELS={easy,medium,hard};
 const HUES={Web:215,Crypto:265,Forensics:22,Misc:168,Pwn:350,Reverse:45};
 function catHue(cat){
   if(HUES[cat]!==undefined) return HUES[cat];
