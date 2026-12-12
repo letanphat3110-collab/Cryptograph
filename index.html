@@ -186,18 +186,6 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
     <div class="wrap"><table id="sbTable"></table></div>
   </section>
 </main>
-
-<footer id="tools" hidden>
-    <details>
-      <summary>Công cụ hash (hash của flag: id + flag)</summary>
-      <div class="row">
-        <input type="text" id="hId" placeholder="id đề (vd: caesar)" autocomplete="off">
-        <input type="text" id="hFlag" placeholder="flag (vd: FIA{...})" autocomplete="off">
-      </div>
-      <output id="hOut">Nhập id và flag để lấy chuỗi hash dán vào trường "hash".</output>
-    </details>
-    <button class="reset" id="reset" type="button">Xóa tiến độ đã lưu trên trình duyệt này</button>
-  </footer>
 <div class="pw">Giao diện lấy cảm hứng từ CTFd</div>
 
 <dialog id="dlg" aria-labelledby="dTitle">
@@ -444,21 +432,6 @@ $("dForm").addEventListener("submit", async e=>{
     showMsg("bad","Chưa đúng. Kiểm tra lại định dạng flag và chữ hoa, chữ thường.");
   }
 });
-
-/* ---------- Công cụ tạo hash ---------- */
-async function updateHash(){
-  const id=$("hId").value.trim(), flag=$("hFlag").value.trim();
-  $("hOut").textContent = (id&&flag) ? await sha256(id+":"+flag) : 'Nhập id và flag để lấy chuỗi hash dán vào trường "hash".';
-}
-$("hId").addEventListener("input",updateHash);
-$("hFlag").addEventListener("input",updateHash);
-
-$("reset").onclick=()=>{
-  if(!confirm("Xóa toàn bộ tiến độ đã lưu?")) return;
-  solved={}; saveSolved(); renderStats(); renderGrid();
-};
-
-
 /* ---------- Đăng nhập chung cho thí sinh và admin ---------- */
 const INTERNAL="@ctfboard.local";   /* thí sinh đăng ký bằng tên: tài khoản nội bộ tên@ctfboard.local */
 const toEmail=n=>n.includes("@")?n:n.toLowerCase()+INTERNAL;
@@ -468,7 +441,7 @@ function nav(){
   const on=!!me;
   ["nReg","nLog"].forEach(i=>$(i).hidden=on);
   ["nProf","logout"].forEach(i=>$(i).hidden=!on);
-  $("adminBtn").hidden=!isAdmin(); $("tools").hidden=!isAdmin();
+  $("adminBtn").hidden=!isAdmin();
 }
 function enter(){ nav(); loadSolved(); pushSolved(); activeCat="Tất cả"; renderFilters(); renderGrid(); renderStats(); route("c"); }
 function setMe(x){ me=x; try{ localStorage.setItem(SKEY,JSON.stringify(x)); }catch(e){} enter(); }   /* chỉ dùng khi chưa cấu hình Firebase */
