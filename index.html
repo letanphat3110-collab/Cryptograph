@@ -18,13 +18,7 @@
   --jumbo:#09110b;--field:#040705;--fline:#17331f;--me:#0b2d19;
   --nav:#09110b;--tile:#09110b;--tile-h:#0d1b11;--tile-ink:#d4f7de}
 :root[data-theme=dark] body{background:radial-gradient(900px 420px at 85% -80px,color-mix(in srgb,var(--accent) 14%,transparent),transparent),var(--bg)}
-:root[data-theme=dark] .nav,:root[data-theme=dark] .jumbo{border-bottom:1px solid var(--line)}
-:root[data-theme=dark] .nav a{color:var(--muted)}
-:root[data-theme=dark] .nav a:hover,:root[data-theme=dark] .nav a.on,:root[data-theme=dark] .nav a.brand{color:var(--accent)}
-:root[data-theme=dark] #who{color:var(--muted)}
-:root[data-theme=dark] .nbtn{color:var(--ink);border-color:var(--line)}
-:root[data-theme=dark] .nbtn:hover{border-color:var(--accent);background:none}
-:root[data-theme=dark] .jumbo h1,:root[data-theme=dark] .home h1{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=dark] .home h1{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-theme=dark] .bar i,:root[data-theme=dark] button.go{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 :root[data-theme=dark] .tile{border:1px solid var(--line)}
 :root[data-theme=dark] .tile:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 22px -8px var(--accent)}
@@ -34,18 +28,18 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;min-height:100vh}
 [hidden]{display:none!important}
-.nav{position:sticky;top:0;z-index:20;background:var(--nav,#343a40);padding:8px 20px;color:#fff}
+.nav{position:sticky;top:0;z-index:20;background:var(--theme-color,#57e389);padding:8px 20px;color:#fff}
 .nav .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:1040px;margin:0 auto}
 .nav a.brand{color:#fff}
 .brand{font-weight:700;font-size:20px;margin-right:18px}
-.nav a{color:rgba(255,255,255,.6);text-decoration:none;padding:6px 10px}
+.nav a{color:rgba(255,255,255,.85);text-decoration:none;padding:6px 10px}
 .nav a:hover,.nav a.on{color:#fff}
 .sp{flex:1}
 #who{color:rgba(255,255,255,.7);font-size:14px;margin-right:8px}
 .nbtn{font:inherit;font-size:14px;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:4px 12px;cursor:pointer}
 .nbtn:hover{background:rgba(255,255,255,.12)}
-.jumbo{background:var(--jumbo);padding:44px 20px;text-align:center;margin-bottom:28px}
-.jumbo h1{margin:0;font-size:clamp(32px,5vw,48px)}
+.jumbo{background:var(--theme-color,#57e389);padding:44px 20px;text-align:center;margin-bottom:28px}
+.jumbo h1{margin:0;font-size:clamp(32px,5vw,48px);color:#fff}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px 24px}
 .home{text-align:center;padding:12vh 20px 8vh}
 .home h1{font-size:clamp(34px,6vw,56px);margin:0 0 14px}
@@ -106,17 +100,26 @@ footer summary{cursor:pointer}
 footer .row{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
 footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;color:var(--ink)}
 .reset{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;margin-top:14px}
+.cform{max-width:800px;display:grid;gap:6px}
+.cform label{font-weight:700;margin-top:10px}
+.cform label i{color:#dc3545;font-style:normal}
+.cform input{flex:none;width:100%;padding:10px 12px}
+.cform a{color:#0d6efd}
+:root[data-theme=dark] .cform a{color:#6ea8fe}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.bp{font:inherit;width:250px;max-width:100%;padding:10px;border:0;border-radius:6px;background:#0d6efd;color:#fff;cursor:pointer}
+.bp:hover{background:#0b5ed7}
 @media (max-width:520px){footer .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <nav class="nav"><div class="in">
   <a href="#" class="brand" id="nHome">CTF Board</a>
-  <a href="#" id="nScore">Scoreboard</a><a href="#" id="nChal">Challenges</a>
+  <a href="#" id="nUsers">Users</a><a href="#" id="nScore">Scoreboard</a><a href="#" id="nChal">Challenges</a>
   <span class="sp"></span>
   <a href="#" id="nReg">Register</a><a href="#" id="nLog">Login</a>
-  <span id="who" hidden></span>
-  <button class="nbtn" id="adminBtn" type="button" hidden>+ Thêm đề</button>
+  <button class="nbtn" id="adminBtn" type="button" hidden>Admin Panel</button>
+  <a href="#" id="nProf" hidden>Profile</a>
   <a href="#" id="logout" hidden>Logout</a>
   <button class="nbtn" id="theme" type="button" aria-label="Đổi giao diện sáng/tối">&#9728;</button>
 </div></nav>
@@ -125,20 +128,47 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
   <section id="vHome" class="home">
     <h1>CTF Board</h1>
     <h5>Nền tảng thi CTF nhỏ chạy ngay trên trình duyệt. Chọn đề, tìm flag và nộp để ghi điểm.</h5>
-    <p class="sub">Bấm <b>Register</b> để vào bằng tên của bạn, hoặc <b>Login</b> để đăng nhập admin.</p>
+    <p class="sub">Bấm <b>Register</b> để tạo tài khoản, hoặc <b>Login</b> để đăng nhập (thí sinh và admin dùng chung một trang đăng nhập).</p>
     <p><button class="go" id="hChal" type="button">Xem các đề</button></p>
   </section>
 
-  <section id="vAuth" hidden>
-    <div class="jumbo"><h1 id="authTitle">Login</h1></div>
-    <div class="wrap"><div class="card">
-      <p class="sub">Nhập tên để vào làm bài (thí sinh).</p>
-      <form class="submit" id="uForm"><input type="text" id="uName" placeholder="Tên của bạn" maxlength="24" required><button class="go" type="submit">Vào</button></form>
-      <details class="hint"><summary>Đăng nhập admin</summary>
-        <form class="submit" id="aLogin"><input type="text" id="aEmail" placeholder="Email admin" autocomplete="off" hidden><input type="password" id="aPw" placeholder="Mật khẩu admin" autocomplete="off"><button class="go" type="submit">Đăng nhập</button></form>
-      </details>
+  <section id="vLogin" hidden>
+    <div class="jumbo"><h1>Login</h1></div>
+    <div class="wrap"><form class="cform" id="lForm" autocomplete="off">
+      <label for="lName">User Name or Email <i>*</i></label><input type="text" id="lName" required>
+      <label for="lPw">Password <i>*</i></label><input type="password" id="lPw" required>
+      <div class="crow"><a href="#" id="forgot">Forgot your password?</a><button class="bp" type="submit">Submit</button></div>
       <div class="msg" id="lMsg" role="status"></div>
-    </div></div>
+    </form></div>
+  </section>
+
+  <section id="vReg" hidden>
+    <div class="jumbo"><h1>Register</h1></div>
+    <div class="wrap"><form class="cform" id="rForm" autocomplete="off">
+      <label for="rName">User Name <i>*</i></label><input type="text" id="rName" maxlength="24" required>
+      <label for="rPw">Password <i>*</i></label><input type="password" id="rPw" required>
+      <div class="crow"><span></span><button class="bp" type="submit">Submit</button></div>
+      <div class="msg" id="rMsg" role="status"></div>
+    </form></div>
+  </section>
+
+  <section id="vUsers" hidden>
+    <div class="jumbo"><h1>Users</h1></div>
+    <div class="wrap"><table id="usTable"></table></div>
+  </section>
+
+  <section id="vProf" hidden>
+    <div class="jumbo"><h1>Profile</h1></div>
+    <div class="wrap">
+      <h3 id="pName"></h3>
+      <p class="sub"><span id="pRole"></span> · <b id="pPts">0</b> điểm · <b id="pSolved">0/0</b> đã giải</p>
+      <ul id="pList"></ul>
+      <form class="cform" id="pForm" autocomplete="off">
+        <label for="pPw">Đổi mật khẩu</label><input type="password" id="pPw" placeholder="Mật khẩu mới" autocomplete="new-password">
+        <div class="crow"><span></span><button class="bp" type="submit">Submit</button></div>
+        <div class="msg" id="pMsg" role="status"></div>
+      </form>
+    </div>
   </section>
 
   <section id="vChal" hidden>
@@ -159,7 +189,7 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
 
 <footer id="tools" hidden>
     <details>
-      <summary>Công cụ hash (đề: id + flag; mật khẩu admin: id = admin)</summary>
+      <summary>Công cụ hash (hash của flag: id + flag)</summary>
       <div class="row">
         <input type="text" id="hId" placeholder="id đề (vd: caesar)" autocomplete="off">
         <input type="text" id="hFlag" placeholder="flag (vd: FIA{...})" autocomplete="off">
@@ -192,7 +222,8 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
 
 <dialog id="adm" aria-label="Thêm đề">
   <div class="dlg">
-    <div class="dlg-top"><h2>Thêm đề mới</h2><button class="x" id="aClose" type="button" aria-label="Đóng">&times;</button></div>
+    <div class="dlg-top"><h2>Admin Panel</h2><button class="x" id="aClose" type="button" aria-label="Đóng">&times;</button></div>
+    <h3 style="margin:14px 0 0">Thêm đề mới</h3>
     <form class="aform" id="aForm" autocomplete="off">
       <input type="text" id="aId" placeholder="id (không dấu, không đổi sau này, vd: sqli1)" required>
       <input type="text" id="aTitle" placeholder="Tên đề" required>
@@ -207,6 +238,13 @@ footer output{display:block;margin-top:10px;font-family:var(--mono);font-size:12
     </form>
     <div class="msg" id="aMsg" role="status"></div>
     <div id="aList"></div>
+    <h3 style="margin:22px 0 0">Tạo tài khoản thí sinh</h3>
+    <form class="aform" id="uAddForm" autocomplete="off">
+      <input type="text" id="nuName" placeholder="Tên đăng nhập (3 đến 24 ký tự, không dấu)">
+      <input type="text" id="nuPw" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
+      <button class="go" type="submit">Tạo tài khoản</button>
+    </form>
+    <div class="msg" id="nuMsg" role="status"></div>
     <textarea id="aJson" rows="3" placeholder="JSON các đề đã thêm: bấm Xuất để lấy, hoặc dán vào rồi bấm Nhập" style="width:100%;margin-top:12px"></textarea>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" id="aExport" type="button">Xuất JSON</button><button class="ghost" id="aImport" type="button">Nhập JSON</button></div>
   </div>
@@ -285,6 +323,8 @@ const FIREBASE_CONFIG={apiKey: "AIzaSyDU4o7gVrUJHtgp9DNpsMG8Cn2W95_l_xY",
     messagingSenderId: "990549042607",
     appId: "1:990549042607:web:564a08aac3973a1a1abb5a",
     measurementId: "G-0M4PC66CLE"};
+/* Email các tài khoản admin: chỉ dùng để hiện nút Admin Panel. Quyền ghi thật do luật Firestore quyết định. */
+const ADMIN_EMAILS=["letanphat3110@gmail.com"];
 let db=null, auth=null, remote=[];
 let solved={}, me=null, custom=[];
 const SKEY="ctf-session", CKEY="ctf-custom";
@@ -297,11 +337,9 @@ function saveSolved(){ try{ localStorage.setItem(pkey(), JSON.stringify(solved))
 function saveCustom(){ try{ localStorage.setItem(CKEY, JSON.stringify(custom)); }catch(e){} }
 /* Ghi các đề đã giải của thí sinh lên Firestore (mỗi trình duyệt một mã ẩn danh) để có bảng xếp hạng chung. */
 async function pushSolved(){
-  if(!db||!me||me.role!=="user") return;
-  try{
-    let u=auth.currentUser; if(!u) u=(await auth.signInAnonymously()).user;
-    await db.collection("solves").doc(u.uid).set({name:me.name, solved:solved, t:Date.now()});
-  }catch(e){ console.warn("solves:",e.message); }
+  if(!db||!me||me.role!=="user"||!auth.currentUser) return;
+  try{ await db.collection("solves").doc(auth.currentUser.uid).set({name:me.name, solved:solved, t:Date.now()}); }
+  catch(e){ console.warn("solves:",e.message); }
 }
 async function store(ch){
   if(db){
@@ -317,6 +355,7 @@ const $=id=>document.getElementById(id);
 let activeCat="Tất cả", current=null;
 const LEVELS={easy:"Dễ",medium:"Trung bình",hard:"Khó",insane:"Rất khó"};
 const LV_ALIAS={"dễ":"easy","trung bình":"medium","khó":"hard","rất khó":"insane"};
+/* Chấp nhận level hoặc Level, viết hoa/thường tùy ý (Easy, easy, Dễ...) */
 function levelOf(c){ const v=String((c&&(c.level||c.Level))||"").trim().toLowerCase(); return LEVELS[v]?v:(LV_ALIAS[v]||""); }
 const HUES={Web:215,Crypto:265,Forensics:22,Misc:168,Pwn:350,Reverse:45};
 function catHue(cat){
@@ -420,30 +459,65 @@ $("reset").onclick=()=>{
 };
 
 
-/* ---------- Đăng nhập và phân quyền ---------- */
+/* ---------- Đăng nhập chung cho thí sinh và admin ---------- */
+const INTERNAL="@ctfboard.local";   /* thí sinh đăng ký bằng tên: tài khoản nội bộ tên@ctfboard.local */
+const toEmail=n=>n.includes("@")?n:n.toLowerCase()+INTERNAL;
 const isAdmin=()=>!!me&&me.role==="admin";
+const fmsg=(id,k,t)=>{ const m=$(id); m.className="msg "+k; m.textContent=t; };
 function nav(){
   const on=!!me;
   ["nReg","nLog"].forEach(i=>$(i).hidden=on);
-  $("logout").hidden=!on; $("who").hidden=!on;
+  ["nProf","logout"].forEach(i=>$(i).hidden=!on);
   $("adminBtn").hidden=!isAdmin(); $("tools").hidden=!isAdmin();
-  if(on) $("who").textContent=(isAdmin()?"admin":"thí sinh")+" · "+me.name;
 }
 function enter(){ nav(); loadSolved(); pushSolved(); activeCat="Tất cả"; renderFilters(); renderGrid(); renderStats(); route("c"); }
-function setMe(x){ me=x; try{ localStorage.setItem(SKEY,JSON.stringify(x)); }catch(e){} enter(); }
-$("uForm").onsubmit=e=>{ e.preventDefault(); const n=$("uName").value.trim(); if(n) setMe({role:"user",name:n}); };
-$("aLogin").onsubmit=async e=>{
+function setMe(x){ me=x; try{ localStorage.setItem(SKEY,JSON.stringify(x)); }catch(e){} enter(); }   /* chỉ dùng khi chưa cấu hình Firebase */
+async function syncSolved(){
+  if(!db||!me) return;
+  try{ const d=await db.collection("solves").doc(me.uid).get(); if(d.exists){ solved={...(d.data().solved||{}),...solved}; saveSolved(); renderGrid(); renderStats(); } }
+  catch(e){ console.warn("sync:",e.message); }
+}
+function applyUser(u){   /* chạy mỗi khi trạng thái đăng nhập Firebase thay đổi */
+  if(u&&u.email){
+    const em=u.email.toLowerCase();
+    me={role:ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(em)?"admin":"user", name:em.endsWith(INTERNAL)?em.slice(0,-INTERNAL.length):"Admin", uid:u.uid};
+    nav(); loadSolved(); syncSolved(); activeCat="Tất cả"; renderFilters(); renderGrid(); renderStats();
+    if(!$("vLogin").hidden||!$("vReg").hidden) route("c");
+  }else{ me=null; nav(); if(!$("vChal").hidden||!$("vProf").hidden) route("h"); }
+}
+$("lForm").onsubmit=async e=>{
   e.preventDefault();
-  let ok=false;
-  if(auth){ try{ await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPw").value); ok=true; }catch(err){} }
-  else ok=(await sha256("admin:"+$("aPw").value)===ADMIN_HASH);
-  if(ok){ $("aPw").value=""; setMe({role:"admin",name:"admin"}); }
-  else{ const m=$("lMsg"); m.className="msg bad"; m.textContent="Sai mật khẩu admin."; }
+  const n=$("lName").value.trim(), pw=$("lPw").value;
+  if(auth){ try{ await auth.signInWithEmailAndPassword(toEmail(n),pw); }catch(err){ fmsg("lMsg","bad","Tên đăng nhập hoặc mật khẩu không đúng."); } }
+  else if(n.toLowerCase()==="admin"){
+    if(await sha256("admin:"+pw)===ADMIN_HASH) setMe({role:"admin",name:"Admin"}); else fmsg("lMsg","bad","Tên đăng nhập hoặc mật khẩu không đúng.");
+  }else if(n) setMe({role:"user",name:n});
 };
-$("logout").onclick=()=>{
-  me=null; try{ localStorage.removeItem(SKEY); }catch(e){}
-  if(auth) auth.signOut();
-  $("dlg").close(); $("adm").close(); $("lMsg").className="msg"; nav(); route("h");
+$("rForm").onsubmit=async e=>{
+  e.preventDefault();
+  const n=$("rName").value.trim(), pw=$("rPw").value, bad=t=>fmsg("rMsg","bad",t);
+  if(!/^[A-Za-z0-9._-]{3,24}$/.test(n)) return bad("Tên người dùng 3 đến 24 ký tự: chữ không dấu, số, hoặc . _ -");
+  if(pw.length<6) return bad("Mật khẩu tối thiểu 6 ký tự.");
+  if(auth){ try{ await auth.createUserWithEmailAndPassword(toEmail(n),pw); }catch(err){ bad(err.code==="auth/email-already-in-use"?"Tên người dùng đã tồn tại.":err.message); } }
+  else setMe({role:"user",name:n});
+};
+$("forgot").onclick=async e=>{
+  e.preventDefault();
+  const n=$("lName").value.trim();
+  if(!n.includes("@")||!auth){ fmsg("lMsg","bad","Nhập email vào ô User Name or Email rồi bấm lại. Tài khoản thí sinh không có email, hãy nhờ admin đặt lại mật khẩu."); return; }
+  try{ await auth.sendPasswordResetEmail(n); fmsg("lMsg","ok","Đã gửi email đặt lại mật khẩu."); }catch(err){ fmsg("lMsg","bad",err.message); }
+};
+$("pForm").onsubmit=async e=>{
+  e.preventDefault();
+  const pw=$("pPw").value;
+  if(pw.length<6){ fmsg("pMsg","bad","Mật khẩu tối thiểu 6 ký tự."); return; }
+  try{ await auth.currentUser.updatePassword(pw); $("pPw").value=""; fmsg("pMsg","ok","Đã đổi mật khẩu."); }
+  catch(err){ fmsg("pMsg","bad",err.code==="auth/requires-recent-login"?"Hãy đăng xuất rồi đăng nhập lại trước khi đổi mật khẩu.":err.message); }
+};
+$("logout").onclick=e=>{
+  e.preventDefault(); $("dlg").close(); $("adm").close();
+  if(auth) auth.signOut(); else{ me=null; try{ localStorage.removeItem(SKEY); }catch(x){} nav(); }
+  route("h");
 };
 
 /* ---------- Admin: thêm, xóa, xuất, nhập đề ---------- */
@@ -477,38 +551,50 @@ $("aForm").onsubmit=async e=>{
   try{ await store(ch); }catch(err){ amsg("bad","Không lưu được: "+err.message); return; }
   e.target.reset(); amsg("ok","Đã lưu đề "+id+"."); refresh();
 };
+$("uAddForm").onsubmit=async e=>{
+  e.preventDefault(); if(!isAdmin()) return;
+  const n=$("nuName").value.trim(), pw=$("nuPw").value, m=(k,t)=>fmsg("nuMsg",k,t);
+  if(!/^[A-Za-z0-9._-]{3,24}$/.test(n)) return m("bad","Tên 3 đến 24 ký tự: chữ không dấu, số, hoặc . _ -");
+  if(pw.length<6) return m("bad","Mật khẩu tối thiểu 6 ký tự.");
+  if(!auth) return m("bad","Cần bật Firebase để tạo tài khoản.");
+  try{
+    const sec=firebase.apps.find(a=>a.name==="creator")||firebase.initializeApp(FIREBASE_CONFIG,"creator");
+    await sec.auth().createUserWithEmailAndPassword(toEmail(n),pw);
+    await sec.auth().signOut();
+    e.target.reset(); m("ok","Đã tạo tài khoản "+n+". Gửi tên đăng nhập và mật khẩu cho thí sinh.");
+  }catch(err){ m("bad",err.code==="auth/email-already-in-use"?"Tên này đã tồn tại.":err.message); }
+};
 $("aExport").onclick=()=>{ $("aJson").value=JSON.stringify(custom,null,1); };
 $("aImport").onclick=async()=>{
   if(!isAdmin()) return;
   try{
     const arr=JSON.parse($("aJson").value); if(!Array.isArray(arr)) throw 0;
     const news=[]; arr.forEach(c=>{ if(c&&c.id&&c.hash&&!all().some(x=>x.id===c.id)) news.push({
-      id:String(c.id), title:String(c.title||c.id), cat:String(c.cat||"Misc"), points:+c.points||0, level:LEVELS[c.level]?c.level:"", desc:String(c.desc||""),
+      id:String(c.id), title:String(c.title||c.id), cat:String(c.cat||"Misc"), points:+c.points||0, level:levelOf(c), desc:String(c.desc||""),
       files:Array.isArray(c.files)?c.files:[], hints:Array.isArray(c.hints)?c.hints.map(h=>h&&Array.isArray(h.sub)?{sub:h.sub.map(String)}:Array.isArray(h)?{sub:h.map(String)}:String(h)):[], hash:String(c.hash) }); });
     for(const n of news) await store(n); amsg("ok","Đã nhập xong."); refresh();
   }catch(e){ amsg("bad","JSON không hợp lệ."); }
 };
 
 /* ---------- Điều hướng và Scoreboard ---------- */
-const VIEWS={h:"vHome",a:"vAuth",c:"vChal",s:"vScore"};
-function route(v,mode){
-  if(v==="c"&&!me){ v="a"; mode="Login"; }   /* giống CTFd: chưa đăng nhập thì chuyển sang trang Login */
-  if(v==="a") $("authTitle").textContent=mode||"Login";
+const VIEWS={h:"vHome",l:"vLogin",r:"vReg",c:"vChal",u:"vUsers",s:"vScore",p:"vProf"};
+function route(v){
+  if((v==="c"||v==="p")&&!me) v="l";   /* giống CTFd: chưa đăng nhập thì chuyển sang trang Login */
   Object.keys(VIEWS).forEach(k=>{ $(VIEWS[k]).hidden=k!==v; });
-  $("nChal").classList.toggle("on",v==="c"); $("nScore").classList.toggle("on",v==="s");
-  if(v==="s") renderScore();
+  [["nChal","c"],["nUsers","u"],["nScore","s"],["nProf","p"]].forEach(([i,k])=>$(i).classList.toggle("on",v===k));
+  if(v==="s") renderScore(); if(v==="u") renderUsers(); if(v==="p") renderProfile();
   window.scrollTo(0,0);
 }
-const go=(id,v,m)=>{ $(id).onclick=e=>{ e.preventDefault(); route(v,m); }; };
-go("nHome","h"); go("nChal","c"); go("nScore","s"); go("nReg","a","Register"); go("nLog","a","Login");
+const go=(id,v)=>{ $(id).onclick=e=>{ e.preventDefault(); route(v); }; };
+go("nHome","h"); go("nChal","c"); go("nUsers","u"); go("nScore","s"); go("nProf","p"); go("nReg","r"); go("nLog","l");
 $("hChal").onclick=()=>route("c");
 function setTheme(t){ document.documentElement.dataset.theme=t; try{ localStorage.setItem("ctf-theme",t); }catch(e){} }
 (function(){ let t="dark"; try{ t=localStorage.getItem("ctf-theme")||"dark"; }catch(e){} document.documentElement.dataset.theme=t; })();
 $("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-function renderScore(){
+function board(){
   const calc=d=>{ const a=all().filter(c=>d&&d[c.id]); return {p:a.reduce((t,c)=>t+c.points,0), k:a.length}; };
-  let rows=[];
-  if(db) rows=remote.map(r=>({n:r.name,...calc(r.solved)}));
+  const rows=[];
+  if(db) remote.forEach(r=>rows.push({n:r.name,...calc(r.solved)}));
   else{
     const P="ctf-solved:user:", seen=new Set();
     try{
@@ -519,10 +605,23 @@ function renderScore(){
     }catch(e){}
     if(me&&me.role==="user"&&!seen.has(me.name)) rows.push({n:me.name,...calc(solved)});
   }
-  rows.sort((a,b)=>b.p-a.p||b.k-a.k);
-  const t=$("sbTable"); t.textContent="";
-  const h=t.insertRow(); ["Hạng","Thí sinh","Đã giải","Điểm"].forEach(x=>{ const c=document.createElement("th"); c.textContent=x; h.appendChild(c); });
-  rows.forEach((r,i)=>{ const tr=t.insertRow(); [i+1,r.n,r.k,r.p].forEach(v=>{ tr.insertCell().textContent=v; }); if(me&&r.n===me.name) tr.className="me"; });
+  return rows;
+}
+function fill(id,heads,rows){
+  const t=$(id); t.textContent="";
+  const h=t.insertRow(); heads.forEach(x=>{ const c=document.createElement("th"); c.textContent=x; h.appendChild(c); });
+  rows.forEach(r=>{ const tr=t.insertRow(); r.c.forEach(v=>{ tr.insertCell().textContent=v; }); if(me&&r.n===me.name) tr.className="me"; });
+}
+function renderScore(){ const r=board().sort((a,b)=>b.p-a.p||b.k-a.k); fill("sbTable",["Hạng","Thí sinh","Đã giải","Điểm"],r.map((x,i)=>({n:x.n,c:[i+1,x.n,x.k,x.p]}))); }
+function renderUsers(){ const r=board().sort((a,b)=>String(a.n).localeCompare(String(b.n))); fill("usTable",["Thí sinh","Đã giải","Điểm"],r.map(x=>({n:x.n,c:[x.n,x.k,x.p]}))); }
+function renderProfile(){
+  if(!me) return;
+  const a=all().filter(c=>solved[c.id]);
+  $("pName").textContent=me.name; $("pRole").textContent=isAdmin()?"Admin":"Thí sinh";
+  $("pPts").textContent=a.reduce((t,c)=>t+c.points,0); $("pSolved").textContent=a.length+"/"+all().length;
+  const l=$("pList"); l.textContent="";
+  a.forEach(c=>{ const li=document.createElement("li"); li.textContent=c.title+" ("+c.points+")"; l.appendChild(li); });
+  $("pForm").hidden=!auth;
 }
 
 /* Nút bấm và phím Enter chạy trực tiếp, không phụ thuộc vào việc trình duyệt cho phép gửi form
@@ -533,16 +632,16 @@ function wire(form){
   if(btn){ btn.type="button"; btn.addEventListener("click",fire); }
   form.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fire(); } }));
 }
-["uForm","aLogin","dForm","aForm"].forEach(id=>wire($(id)));
+["lForm","rForm","pForm","dForm","aForm","uAddForm"].forEach(id=>wire($(id)));
 
+if(FIREBASE_CONFIG.apiKey && !window.firebase) fmsg("lMsg","bad","Không tải được Firebase (có thể bạn đang xem trước trong khung chat hoặc mạng chặn). Trang đang chạy chế độ cục bộ: tài khoản và đề không được lưu chung.");
 if(FIREBASE_CONFIG.apiKey && window.firebase){
   firebase.initializeApp(FIREBASE_CONFIG); db=firebase.firestore(); auth=firebase.auth();
-  auth.onAuthStateChanged(u=>{ if(!u) auth.signInAnonymously().catch(err=>console.warn("Anonymous:",err.message)); });
-  db.collection("solves").onSnapshot(snap=>{ remote=snap.docs.map(d=>d.data()); if(!$("vScore").hidden) renderScore(); }, err=>console.warn("Firestore:",err.message));
-  $("aEmail").hidden=false; custom=[];
+  me=null; custom=[]; route("h");
+  db.collection("solves").onSnapshot(snap=>{ remote=snap.docs.map(d=>d.data()); if(!$("vScore").hidden) renderScore(); if(!$("vUsers").hidden) renderUsers(); }, err=>console.warn("Firestore:",err.message));
   db.collection("challenges").onSnapshot(snap=>{ custom=snap.docs.map(d=>d.data()); refresh(); }, err=>console.warn("Firestore:",err.message));
-}
-if(me&&(me.role==="user"||me.role==="admin")&&typeof me.name==="string") enter(); else { me=null; nav(); route("h"); }
+  auth.onAuthStateChanged(applyUser);
+}else if(me&&(me.role==="user"||me.role==="admin")&&typeof me.name==="string") enter(); else { me=null; nav(); route("h"); }
 </script>
 </body>
 </html>
